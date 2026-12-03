@@ -88,7 +88,9 @@ jobs:
             NODE_SOURCE_VERSION=${{ github.event.inputs.version }}
             OPENSSL_FIPS_VERSION=${{ github.event.inputs.openssl_fips_version }}
             OPENSSL_VERSION=${{ github.event.inputs.openssl_version }}
-          push: true
+          # Docker v2 schema2 manifest, not OCI: BuildKit gives OCI media types by default, Artifactory
+          # then shows the tag as an OCI image ("Ci" icon) instead of a Docker image
+          outputs: type=registry,oci-mediatypes=false
           provenance: false
           sbom: false
           target: image
@@ -106,12 +108,27 @@ jobs:
             NODE_SOURCE_VERSION=${{ github.event.inputs.version }}
             OPENSSL_FIPS_VERSION=${{ github.event.inputs.openssl_fips_version }}
             OPENSSL_VERSION=${{ github.event.inputs.openssl_version }}
-          push: true
+          outputs: type=registry,oci-mediatypes=false
           provenance: false
           sbom: false
           target: builder
           tags: ${{ steps.meta-builder.outputs.tags }}
           labels: ${{ steps.meta-builder.outputs.labels }}
+
+      - name: Check image media types
+        if: ${{ success() }}
+        env:
+          TAGS: ${{ steps.meta.outputs.tags }} ${{ steps.meta-builder.outputs.tags }}
+        run: |
+          # Every pushed tag must be a single Docker v2 manifest (no OCI manifest, no index)
+          for tag in $TAGS; do
+            media_type=$(docker buildx imagetools inspect --raw "$tag" | jq -r '.mediaType')
+            echo "$tag: $media_type"
+            if [ "$media_type" != "application/vnd.docker.distribution.manifest.v2+json" ]; then
+              echo "::error::Image $tag has media type [$media_type], not Docker v2."
+              exit 1
+            fi
+          done
 
       - name: Build Docker image (local artifacts)
         if: ${{ success() }}
