@@ -7,7 +7,7 @@ on:
         type: string
         required: true
         description: 'Nodejs version'
-        default: '26.13.0'
+        default: '26.15.1'
       release:
         type: string
         required: true
@@ -22,7 +22,7 @@ on:
         type: string
         required: true
         description: 'OpenSSL version'
-        default: '3.5.9'
+        default: '3.5.10'
 
 jobs:
   build:
