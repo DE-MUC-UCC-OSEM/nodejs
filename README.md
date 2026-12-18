@@ -50,18 +50,18 @@ node -p process.config.variables
 
 You can run the image via Docker
 ```
-docker run -dit ghcr.io/de-muc-ucc-osem/nodejs:26.13.0-r0-tumbleweed
+docker run -dit ghcr.io/de-muc-ucc-osem/nodejs:26.15.1-r0-tumbleweed
 ```
 
 ## Build an application image
 
 ```Dockerfile
-FROM ghcr.io/de-muc-ucc-osem/nodejs:26.13.0-r0-builder AS build
+FROM ghcr.io/de-muc-ucc-osem/nodejs:26.15.1-r0-builder AS build
 WORKDIR /app
 COPY . .
 RUN npm ci --omit=dev
 
-FROM ghcr.io/de-muc-ucc-osem/nodejs:26.13.0-r0-tumbleweed
+FROM ghcr.io/de-muc-ucc-osem/nodejs:26.15.1-r0-tumbleweed
 COPY --from=build /app /app
 CMD ["/usr/local/bin/node", "/app/index.js"]
 ```
